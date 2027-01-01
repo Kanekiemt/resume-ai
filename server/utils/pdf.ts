@@ -7,20 +7,30 @@
  * which does not exist in pdf-parse v2 — the fallback silently returned ''.
  * Everything lives here now, on the real v2 API.
  */
-import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
-import Tesseract from "tesseract.js";
 import { createRequire } from "module";
 import { pathToFileURL } from "url";
 
-// pdf.js needs a real worker script in Node. The old code set workerSrc to
-// '' which makes getDocument() throw "Setting up fake worker failed" —
-// pdf.js extraction silently returned '' on every PDF and only OCR /
-// pdf-parse ever produced text. Resolve the bundled worker via Node's
-// module resolution so it works regardless of install layout.
-const require = createRequire(import.meta.url);
-pdfjsLib.GlobalWorkerOptions.workerSrc = pathToFileURL(
-  require.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs"),
-).href;
+// pdf.js and Tesseract are lazy-loaded inside the functions that need them,
+// NOT at module top level. The legacy pdf.js build touches DOMMatrix at
+// import time and crashes in runtimes where it is not defined (e.g. Vercel
+// serverless Node), which would take down the whole API on cold start.
+// Lazy import keeps /api/health and text-based generate working; if the
+// pdf.js import itself fails in some runtime, extractPdfText throws and the
+// caller falls back to pdf-parse / OCR (parseResume catches per-extractor).
+async function loadPdfjs() {
+  const pdfjsLib: any = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  // pdf.js needs a real worker script in Node. The old code set workerSrc to
+  // '' which makes getDocument() throw "Setting up fake worker failed" —
+  // pdf.js extraction silently returned '' on every PDF and only OCR /
+  // pdf-parse ever produced text. Resolve the bundled worker via Node's
+  // module resolution so it works regardless of install layout.
+  const require = createRequire(import.meta.url);
+  const lib = pdfjsLib.default ?? pdfjsLib;
+  lib.GlobalWorkerOptions.workerSrc = pathToFileURL(
+    require.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs"),
+  ).href;
+  return lib;
+}
 
 /** Heuristic quality score for extracted text; higher = more plausible resume text. */
 export function scoreText(text: string): number {
@@ -83,6 +93,7 @@ export function buildLinesWithSpacing(
 
 /** Extract embedded text with pdf.js, sorting items top-to-bottom, left-to-right. */
 export async function extractPdfText(buffer: Buffer): Promise<string> {
+  const pdfjsLib = await loadPdfjs();
   const data = new Uint8Array(buffer);
   const doc = await pdfjsLib.getDocument({ data, useWorkerFetch: false })
     .promise;
@@ -141,6 +152,7 @@ export async function ocrPdf(buffer: Buffer): Promise<string> {
         pixmap.getHeight(),
       );
 
+      const Tesseract = (await import("tesseract.js")).default;
       const {
         data: { text },
       } = await Tesseract.recognize(pngBuffer, "chi_sim+eng", {
