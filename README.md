@@ -46,8 +46,10 @@ project names are extracted locally and locked in before the AI ever sees them.
 
 ## Demo
 
-No live demo yet — the frontend is deployed on Vercel and the backend
-(Express) needs a host; see [Deploy](#deploy).
+**Live demo:** https://resume-ai-kanekiemts-projects.vercel.app
+
+Frontend and backend both run on Vercel (the Express backend ships as
+serverless functions in this same project, so `/api/*` is same-origin).
 
 **Try it without a resume:** click **"试试示例数据"** (Try demo data) on the
 upload page — it fills in a fictional resume + job description so you can
@@ -119,12 +121,12 @@ Key design decisions:
 ## Deploy
 
 The repo ships as two parts: a Vite SPA (`src/`) and an Express backend
-(`server/`). They can live on different hosts.
+(`server/`). On Vercel they deploy together: the backend runs as serverless
+functions from `api/[...path].ts`, so `/api/*` is same-origin and no
+separate backend host is needed. Import the repo into Vercel; build
+command `npm run build`, output `dist`.
 
-**Frontend (Vercel)** — import the repo; build command `npm run build`,
-output `dist`.
-
-**Backend (Railway / Render / any VPS)** — any Node host:
+To run the backend standalone (local dev or any Node host):
 
 ```bash
 npm install --omit=dev
@@ -132,12 +134,8 @@ npm run build
 PORT=3002 npm start     # also serves dist/ if it exists
 ```
 
-Then point the frontend at it: set `VITE_API_URL` to the backend origin
-(e.g. `https://resume-ai-xxx.railway.app`) in the Vercel environment
-variables, and update the placeholder in `vercel.json` — the `/api/*`
-rewrite currently points at `https://YOUR_RAILWAY_APP.railway.app` and
-**must be replaced with your real backend URL** before the deployed demo
-works.
+Only if the backend lives on a different origin do you need to set
+`VITE_API_URL` to that origin in the Vercel environment variables.
 
 ## Project structure
 
@@ -226,11 +224,9 @@ npm run dev        # 前端 http://localhost:5173，后端 http://localhost:3002
 
 ### 部署
 
-前端 Vercel，后端（Express）放 Railway / Render / 任意 VPS。部署前务必做两件事：
-1. 把 `vercel.json` 里 `/api/*` 的 rewrite 目标 `https://YOUR_RAILWAY_APP.railway.app` 换成你真实的后端地址；
-2. 在 Vercel 环境变量里设置 `VITE_API_URL` 为同一后端地址。
-
-否则线上版所有接口都会 404。
+前后端都在 Vercel：前端是 Vite 静态站，后端（Express）以 Serverless
+函数形式跑在同一个项目里（`api/[...path].ts`），`/api/*` 同源，不需要
+单独的后端服务器，也不用设 `VITE_API_URL`。直接把仓库导入 Vercel 即可。
 
 ### 许可证
 
