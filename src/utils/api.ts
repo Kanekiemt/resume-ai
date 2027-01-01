@@ -1,16 +1,18 @@
 // Dev: Vite proxy handles /api → localhost:3002
-// Prod: frontend needs absolute backend URL (see .env.example / README "部署")
+// Prod: same-origin by default. The backend ships as Vercel functions in
+// this same project (api/index.ts), so /api/* is served by the same origin
+// and no VITE_API_URL is needed. Set VITE_API_URL only if the backend lives
+// on a different origin (e.g. a separate hosting project).
 const API_BASE = import.meta.env.PROD
   ? import.meta.env.VITE_API_URL || ''
   : '';
 
 if (import.meta.env.PROD && !API_BASE) {
-  // Without a backend the app can still render, but every /api call 404s.
-  // Deploy the Express server (server/) somewhere public and set
-  // VITE_API_URL to its origin — see README "部署" and vercel.json.
-  console.warn(
-    '[ResumeAI] VITE_API_URL is not set in production: API calls will go to the static host and fail. ' +
-      'Set VITE_API_URL to your deployed backend URL.',
+  // Same-origin: expected when the backend is deployed as Vercel functions
+  // in this project. If /api calls start 404ing, the backend isn't deployed
+  // — set VITE_API_URL to the backend origin instead.
+  console.info(
+    '[ResumeAI] VITE_API_URL is not set: API calls go same-origin (Vercel functions in this project).',
   );
 }
 
