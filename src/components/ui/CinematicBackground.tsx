@@ -3,15 +3,20 @@ import { useState } from 'react';
 const BG_IMAGE = '/36e753fcdc407779440d726f16d20241.jpg';
 
 /* ── Comet fragments — Your Name style ── */
+// Generated once at module load, not during render: Math.random() in a
+// component body both violates purity and reshuffles the comets on every
+// re-render.
+const COMET_FRAGMENTS = Array.from({ length: 20 }, (_, i) => ({
+  id: i,
+  left: `${2 + Math.random() * 96}%`,
+  top: `${Math.random() * 100}%`,
+  size: 1.5 + Math.random() * 5,
+  duration: 6 + Math.random() * 14,
+  delay: Math.random() * 10,
+}));
+
 function CometFragments() {
-  const fragments = Array.from({ length: 20 }, (_, i) => ({
-    id: i,
-    left: `${2 + Math.random() * 96}%`,
-    top: `${Math.random() * 100}%`,
-    size: 1.5 + Math.random() * 5,
-    duration: 6 + Math.random() * 14,
-    delay: Math.random() * 10,
-  }));
+  const fragments = COMET_FRAGMENTS;
 
   return (
     <div aria-hidden="true" className="fixed inset-0 pointer-events-none" style={{ zIndex: 2 }}>

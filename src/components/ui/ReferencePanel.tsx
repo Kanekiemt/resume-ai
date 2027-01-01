@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { getBuiltInRefs } from '../../data/resumeReferences';
 import { apiUrl } from '../../utils/api';
 
@@ -28,19 +28,21 @@ export default function ReferencePanel({
   const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
 
-  // Load built-in refs immediately
-  useEffect(() => {
-    if (source === 'builtin') {
-      const refs = getBuiltInRefs(sectionType);
-      setSnippets(refs);
-      setSearched(true);
-      setError('');
-    } else {
+  // Built-in refs are a pure function of sectionType — derive them during
+  // render instead of syncing them into state with an effect.
+  const builtinSnippets = useMemo(() => getBuiltInRefs(sectionType), [sectionType]);
+  const shownSnippets = source === 'builtin' ? builtinSnippets : snippets;
+  const shownSearched = source === 'builtin' ? true : searched;
+
+  // Switching to the nowcoder tab starts a fresh search (clears old results).
+  const switchSource = (next: 'builtin' | 'nowcoder') => {
+    setSource(next);
+    if (next === 'nowcoder') {
       setSnippets([]);
       setSearched(false);
       setError('');
     }
-  }, [source, sectionType]);
+  };
 
   const search = async () => {
     setLoading(true);
@@ -87,7 +89,7 @@ export default function ReferencePanel({
       {/* Source tabs */}
       <div style={{ display: 'flex', gap: 0, marginBottom: 12, borderRadius: 'var(--radius-sm)', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}>
         <button
-          onClick={() => setSource('builtin')}
+          onClick={() => switchSource('builtin')}
           style={{
             flex: 1, padding: '6px 0', fontSize: 11, fontWeight: 600, cursor: 'pointer',
             border: 'none', textAlign: 'center', transition: 'all 0.2s',
@@ -98,7 +100,7 @@ export default function ReferencePanel({
           精选案例库
         </button>
         <button
-          onClick={() => setSource('nowcoder')}
+          onClick={() => switchSource('nowcoder')}
           style={{
             flex: 1, padding: '6px 0', fontSize: 11, fontWeight: 600, cursor: 'pointer',
             border: 'none', borderLeft: '1px solid rgba(255,255,255,0.08)', textAlign: 'center', transition: 'all 0.2s',
@@ -137,13 +139,13 @@ export default function ReferencePanel({
         </div>
       )}
 
-      {searched && snippets.length === 0 && !loading && source === 'nowcoder' && (
+      {shownSearched && shownSnippets.length === 0 && !loading && source === 'nowcoder' && (
         <div style={{ textAlign: 'center', padding: '12px 0', fontSize: 12, color: 'var(--text-muted)' }}>
           牛客网未找到相关范例，请切换到「精选案例库」查看内置参考
         </div>
       )}
 
-      {snippets.map((s, i) => (
+      {shownSnippets.map((s, i) => (
         <div key={i} style={{
           padding: '10px 12px', marginBottom: 8,
           borderRadius: 'var(--radius-sm)',

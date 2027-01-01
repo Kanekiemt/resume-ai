@@ -10,11 +10,16 @@ interface Props {
 export default function EditableText({ text, onSave, style, inline }: Props) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(text);
+  const [prevText, setPrevText] = useState(text);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
+  // Adjust local state when the prop changes (e.g. after an AI fix) —
+  // the React-documented "adjusting state during render" pattern, which
+  // avoids syncing state in an effect.
+  if (text !== prevText) {
+    setPrevText(text);
     setValue(text);
-  }, [text]);
+  }
 
   useEffect(() => {
     if (editing && inputRef.current) {

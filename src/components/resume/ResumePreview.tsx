@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { classicTemplate } from '../../templates/classic';
 import { modernTemplate } from '../../templates/modern';
 import { compactTemplate } from '../../templates/compact';
@@ -98,12 +98,16 @@ function EducationItem({ item, template, idx, update }: any) {
 
 export default function ResumePreview({ data, templateId, photoUrl }: Props) {
   const [editing, setEditing] = useState<any>(data);
+  const [prevData, setPrevData] = useState<any>(data);
   const template = templates[templateId] || classicTemplate;
 
-  // Sync internal editing state when parent data changes (e.g. after AI fix)
-  useEffect(() => {
+  // Sync internal editing state when parent data changes (e.g. after AI fix) —
+  // the React-documented "adjusting state during render" pattern, which
+  // avoids syncing state in an effect.
+  if (data !== prevData) {
+    setPrevData(data);
     setEditing(data);
-  }, [data]);
+  }
 
   const update = (path: (string | number)[], value: any) => {
     setEditing((prev: any) => {

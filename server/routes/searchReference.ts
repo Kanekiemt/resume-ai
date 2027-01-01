@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { assertPublicUrl } from '../utils/ssrf.js';
 
 async function searchSingle(query: string): Promise<{ title: string; url: string; id: string }[]> {
   const url = `https://www.nowcoder.com/search?type=post&query=${encodeURIComponent(query)}&order=default`;
@@ -79,6 +80,14 @@ export async function fetchReferenceContent(req: Request, res: Response) {
     const { url } = req.body;
     if (!url) {
       res.status(400).json({ success: false, error: '请提供链接' });
+      return;
+    }
+
+    // Block SSRF: only fetch public http(s) URLs, never localhost / LAN.
+    try {
+      await assertPublicUrl(url);
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: err?.message || '链接无效' });
       return;
     }
 

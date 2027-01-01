@@ -5,11 +5,12 @@ interface Props {
   onPasteText: (text: string) => void;
   onPhotoSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
   photoPreview: string;
+  onUseDemo: () => void;
 }
 
 type UploadTab = 'file' | 'paste';
 
-export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, photoPreview }: Props) {
+export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, photoPreview, onUseDemo }: Props) {
   const [tab, setTab] = useState<UploadTab>('file');
   const [pasteValue, setPasteValue] = useState('');
   const [dragOver, setDragOver] = useState(false);
@@ -110,7 +111,7 @@ export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, p
                 <input
                   data-upload="resume"
                   type="file"
-                  accept=".pdf,.docx,.doc,.txt"
+                  accept=".pdf,.docx,.txt"
                   onChange={onFileSelect}
                   style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }}
                 />
@@ -145,7 +146,7 @@ export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, p
                     上传 Word / TXT 简历
                   </p>
                   <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                    支持 .docx / .doc / .txt，解析效果更好
+                    支持 .docx / .txt，解析效果更好
                   </p>
                 </div>
                 <label
@@ -158,7 +159,7 @@ export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, p
                 >
                   <input
                     type="file"
-                    accept=".docx,.doc,.txt"
+                    accept=".docx,.txt"
                     onChange={onFileSelect}
                     style={{ display: 'none' }}
                   />
@@ -275,6 +276,18 @@ export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, p
                 <path d="M3 9H15M15 9L10 4M15 9L10 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
+            <div style={{ marginTop: 16 }}>
+              <button
+                onClick={onUseDemo}
+                style={{
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  fontSize: 13, color: 'var(--text-muted)',
+                  textDecoration: 'underline', textUnderlineOffset: 3,
+                }}
+              >
+                没有简历？试试示例数据 →
+              </button>
+            </div>
           </div>
         )}
 

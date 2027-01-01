@@ -1,10 +1,19 @@
 import { Request, Response } from 'express';
+import { assertPublicUrl } from '../utils/ssrf.js';
 
 export async function fetchJob(req: Request, res: Response) {
   try {
     const { url } = req.body;
     if (!url) {
       res.status(400).json({ success: false, error: '请提供岗位链接' });
+      return;
+    }
+
+    // Block SSRF: only fetch public http(s) URLs, never localhost / LAN.
+    try {
+      await assertPublicUrl(url);
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: err?.message || '链接无效' });
       return;
     }
 

@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Environment variables — never commit real keys.
+# .env.example is the committed template; all real .env* files stay local.
+.env
+.env.*
+!.env.example
+
 # Claude Code config
 .claude/
 

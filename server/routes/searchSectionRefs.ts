@@ -131,7 +131,7 @@ export async function searchSectionRefs(req: Request, res: Response) {
       return;
     }
 
-    const { sectionType, sectionTitle, positionTitle, companyName } = req.body;
+    const { sectionType, sectionTitle, positionTitle } = req.body;
     if (!sectionType || !sectionTitle) {
       res.status(400).json({ success: false, error: '缺少模块信息' });
       return;

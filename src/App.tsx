@@ -3,6 +3,7 @@ import { useSettingsStore } from './store/useSettingsStore';
 import { useSessionStore } from './store/useSessionStore';
 import { generateWordDoc, downloadWordFile } from './utils/wordExport';
 import { apiUrl } from './utils/api';
+import { DEMO_RESUME_TEXT, DEMO_RESUME_FILE_NAME, DEMO_POSITION, DEMO_COMPANY, DEMO_JOB_TEXT } from './data/demoData';
 import Header from './components/layout/Header';
 import UploadStep from './components/steps/UploadStep';
 import JobStep from './components/steps/JobStep';
@@ -107,6 +108,18 @@ export default function App() {
     const reader = new FileReader();
     reader.onload = () => session.setPhoto(reader.result as string);
     reader.readAsDataURL(file);
+  };
+
+  // ── Demo data: fill a fictional resume + JD so the flow can be tried
+  // without uploading a real resume ──
+  const handleUseDemo = () => {
+    session.setResumeText(DEMO_RESUME_TEXT);
+    session.setResumeFileName(DEMO_RESUME_FILE_NAME);
+    session.setPositionTitle(DEMO_POSITION);
+    session.setCompanyName(DEMO_COMPANY);
+    session.setJobText(DEMO_JOB_TEXT);
+    session.setJobUrl('');
+    setStep('job');
   };
 
   // ── Job handlers ──
@@ -377,6 +390,7 @@ export default function App() {
             onPasteText={handlePasteText}
             onPhotoSelect={handlePhotoSelect}
             photoPreview={session.photoPreview}
+            onUseDemo={handleUseDemo}
           />
         )}
 

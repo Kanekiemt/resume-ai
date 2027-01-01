@@ -1,36 +1,6 @@
 import { Request, Response } from 'express';
-function safeJsonParse(text: string): any {
-  try { return JSON.parse(text); } catch {}
-  let cleaned = text;
-  const mdMatch = text.match(/\`\`\`(?:json)?\s*([\s\S]*?)\`\`\`/);
-  if (mdMatch) cleaned = mdMatch[1];
-  cleaned = cleaned.replace(/,(\s*[}\]])/g, '$1');
-  try { return JSON.parse(cleaned); } catch {}
-  for (let i = cleaned.length - 1; i > cleaned.length / 2; i--) {
-    try { return JSON.parse(cleaned.slice(0, i) + '}'); } catch {}
-    try { return JSON.parse(cleaned.slice(0, i) + '"}'); } catch {}
-  }
-  let depth = 0, inString = false, escaped = false;
-  for (const ch of cleaned) {
-    if (escaped) { escaped = false; continue; }
-    if (ch === '\\') { escaped = true; continue; }
-    if (ch === '"') { inString = !inString; continue; }
-    if (inString) continue;
-    if (ch === '{' || ch === '[') depth++;
-    if (ch === '}' || ch === ']') depth--;
-  }
-  if (depth > 0) { cleaned += '}'.repeat(depth); try { return JSON.parse(cleaned); } catch {} }
-  const outer = cleaned.match(/\{[\s\S]*\}/);
-  if (outer) {
-    let inner = outer[0].replace(/,(\s*[}\]])/g, '$1');
-    try { return JSON.parse(inner); } catch {}
-    inner = inner.replace(/,(\s*\})/g, '$1').replace(/,(\s*\])/g, '$1');
-    try { return JSON.parse(inner); } catch {}
-  }
-  throw new Error('JSON parse failed after all repairs');
-}
+import { safeJsonParse, callDeepSeek } from '../utils/ai.js';
 
-const DEEPSEEK_URL = 'https://api.deepseek.com/v1/chat/completions';
 
 // ── Surname whitelist for name validation ──
 const COMMON_SURNAMES = /^(赵|钱|孙|李|周|吴|郑|王|冯|陈|褚|卫|蒋|沈|韩|杨|朱|秦|许|何|吕|施|张|孔|曹|严|华|金|魏|陶|姜|戚|谢|邹|喻|柏|水|窦|章|云|苏|潘|葛|奚|范|彭|郎|鲁|韦|昌|马|苗|凤|花|方|俞|任|袁|柳|酆|鲍|史|唐|费|廉|岑|薛|雷|贺|倪|汤|滕|殷|罗|毕|郝|邬|安|常|乐|于|时|傅|皮|卞|齐|康|伍|余|元|卜|顾|孟|平|黄|和|穆|萧|尹|姚|邵|湛|汪|祁|毛|禹|狄|米|贝|明|臧|计|伏|成|戴|谈|宋|茅|庞|熊|纪|舒|屈|项|祝|董|梁|杜|阮|蓝|闵|席|季|麻|强|贾|路|娄|危|江|童|颜|郭|梅|盛|林|刁|钟|徐|邱|骆|高|夏|蔡|田|樊|胡|凌|霍|虞|万|支|柯|昝|管|卢|莫|经|房|裘|缪|干|解|应|宗|丁|宣|贲|邓|郁|单|杭|洪|包|诸|左|石|崔|吉|钮|龚|程|嵇|邢|滑|裴|陆|荣|翁|荀|羊|于|惠|甄|麴|家|封|芮|羿|储|靳|汲|邴|糜|松|井|段|富|巫|乌|焦|巴|弓|牧|隗|山|谷|车|侯|宓|蓬|全|郗|班|仰|秋|仲|伊|宫|宁|仇|栾|暴|甘|钭|厉|戎|祖|武|符|刘|景|詹|束|龙|叶|幸|司|韶|郜|黎|蓟|薄|印|宿|白|怀|蒲|邰|从|鄂|索|咸|籍|赖|卓|蔺|屠|蒙|池|乔|阴|鬱|胥|能|苍|双|闻|莘|党|翟|谭|贡|劳|逄|姬|申|扶|堵|冉|宰|郦|雍|卻|璩|桑|桂|濮|牛|寿|通|边|扈|燕|冀|郏|浦|尚|农|温|别|庄|晏|柴|瞿|阎|充|慕|连|茹|习|宦|艾|鱼|容|向|古|易|慎|戈|廖|庾|终|暨|居|衡|步|都|耿|满|弘|匡|国|文|寇|广|禄|阙|东|欧|殳|沃|利|蔚|越|夔|隆|师|巩|厍|聂|晁|勾|敖|融|冷|訾|辛|阚|那|简|饶|空|曾|毋|沙|乜|养|鞠|须|丰|巢|关|蒯|相|查|后|荆|红|游|竺|权|逮|盍|益|桓|公|万俟|司马|上官|欧阳|夏侯|诸葛|闻人|东方|赫连|皇甫|尉迟|公羊|澹台|公冶|宗政|濮阳|淳于|单于|太叔|申屠|公孙|仲孙|轩辕|令狐|钟离|宇文|长孙|慕容|鲜于|闾丘|司徒|司空|亓官|司寇|仉|督|子车|颛孙|端木|巫马|公西|漆雕|乐正|壤驷|公良|拓跋|夹谷|宰父|谷梁|晋|楚|闫|法|汝|鄢|涂|钦|归|海|岳|帅|缑|亢|况|后|有|琴|梁丘|左丘|东门|西门|商|牟|佘|佴|伯|赏|南宫|墨|哈|谯|笪|年|爱|阳|佟|第五|言|福|百)/;
@@ -80,6 +50,7 @@ function extractPersonalInfo(resumeText: string) {
       .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '')
       .replace(/[|丨｜/\\·•\-—–\s]+/g, '')
       .replace(/[a-zA-Z0-9@.\-+]/g, '')
+      // eslint-disable-next-line no-control-regex -- \x00-\x7F range is intentional (strip non-ASCII noise)
       .replace(/[^\x00-\x7F一-鿿]/g, '');
 
     // Find the first 2-4 CJK sequence that starts with a known surname
@@ -94,7 +65,7 @@ function extractPersonalInfo(resumeText: string) {
     // If no surname match but there IS a CJK chunk, capture it with low confidence
     if (!info.name && cjkChunks.length > 0) {
       const first = cjkChunks[0];
-      if (!SECTION_STOP.test(first)) {
+      if (first && !SECTION_STOP.test(first)) {
         info.name = first;
         nameConfidence = 'low';
       }
@@ -195,48 +166,12 @@ function sanitizePlaceholders(obj: any) {
   }
 }
 
-async function callWithRetry(body: any, apiKey: string, maxRetries = 3): Promise<string> {
-  let lastError: any;
-  for (let attempt = 0; attempt < maxRetries; attempt++) {
-    if (attempt > 0) {
-      const delay = Math.min(2000 * Math.pow(2, attempt - 1), 12000);
-      console.log(`[generate] Retry ${attempt}/${maxRetries} after ${delay}ms...`);
-      await new Promise(r => setTimeout(r, delay));
-    }
-    try {
-      const response = await fetch(DEEPSEEK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120000),
-      });
-      if (response.ok) {
-        const json = await response.json() as any;
-        return json?.choices?.[0]?.message?.content || '';
-      }
-      const errText = await response.text();
-      console.error(`[generate] DeepSeek error ${response.status}:`, errText.slice(0, 300));
-      if (response.status === 401 || response.status === 403) {
-        throw new Error('AUTH:' + errText);
-      }
-      // 503 or 429 — retry
-      if (response.status === 503 || response.status === 429) {
-        lastError = new Error(`DeepSeek 服务繁忙 (${response.status})，正在重试...`);
-        continue;
-      }
-      throw new Error(`API 返回 ${response.status}: ${errText.slice(0, 200)}`);
-    } catch (err: any) {
-      if (err.message?.startsWith('AUTH:')) throw err;
-      lastError = err;
-      if (attempt < maxRetries - 1) continue;
-    }
-  }
-  throw lastError || new Error('AI 请求失败，已达到最大重试次数');
-}
 
 export async function generateResume(req: Request, res: Response) {
   try {
-    // Use client-provided key first, fall back to server's DEEPSEEK_API_KEY env var
+    // The client must supply its own key (settings panel). There is no
+    // server-side fallback: an earlier DEEPSEEK_API_KEY fallback was
+    // deliberately removed, so the server never spends the host's quota.
     const apiKey = req.headers.authorization?.replace('Bearer ', '') || '';
     if (!apiKey) {
       res.status(400).json({ success: false, error: '请先在设置页面填入 API Key' });
@@ -355,7 +290,7 @@ export async function generateResume(req: Request, res: Response) {
     // Also write to file for easy access
     // Don't write debug file to project dir — causes Vite HMR full reload!
 
-    const text = await callWithRetry({
+    const text = await callDeepSeek({
       model: 'deepseek-chat',
       max_tokens: 4096,
       temperature: 0.3,
@@ -363,7 +298,7 @@ export async function generateResume(req: Request, res: Response) {
         { role: 'system', content: AI_SYSTEM_PROMPT },
         { role: 'user', content: userContent },
       ],
-    }, apiKey);
+    }, apiKey, { logTag: '[generate]' });
 
     if (!text) {
       res.status(500).json({ success: false, error: 'AI 返回了空响应' });
