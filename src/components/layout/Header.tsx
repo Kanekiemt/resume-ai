@@ -1,3 +1,5 @@
+import WingsEmblem from '../ui/WingsEmblem';
+
 type Step = 'upload' | 'job' | 'generate' | 'preview';
 
 interface StepInfo {
@@ -48,11 +50,13 @@ export default function Header({
         ⚙
       </button>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
-        {/* Logo */}
+        {/* Logo — 自由之翼徽记 */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="logo-mark">R</div>
+          <div className="logo-wings" aria-hidden="true">
+            <WingsEmblem width={44} />
+          </div>
           <div>
-            <h1 className="text-sm sm:text-base font-bold text-white tracking-wider leading-tight">ResumeAI</h1>
+            <h1 className="font-display text-sm sm:text-base font-bold text-white tracking-wider leading-tight">ResumeAI</h1>
             <p className="hidden sm:block text-[11px] text-gold-light/70 tracking-[0.08em]">智能简历定制</p>
           </div>
         </div>
@@ -139,9 +143,9 @@ export default function Header({
                   className="flex-1 h-1 rounded-full transition-all duration-300"
                   style={{
                     background: isDone
-                      ? 'var(--gold)'
+                      ? 'var(--emilia-violet)'
                       : isActive
-                      ? 'linear-gradient(90deg, var(--gold), rgba(200, 169, 110, 0.6))'
+                      ? 'linear-gradient(90deg, var(--emilia-violet), var(--scout-red))'
                       : 'rgba(255,255,255,0.12)',
                   }}
                 />

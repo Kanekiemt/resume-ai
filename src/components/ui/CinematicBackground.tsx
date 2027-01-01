@@ -31,7 +31,7 @@ function CometFragments() {
             height: f.size,
             animationDuration: `${f.duration}s`,
             animationDelay: `${f.delay}s`,
-            boxShadow: `0 0 ${f.size * 4}px rgba(180,200,240,0.5), 0 0 ${f.size * 8}px rgba(240,180,120,0.3)`,
+            boxShadow: `0 0 ${f.size * 4}px rgba(190,175,255,0.55), 0 0 ${f.size * 8}px rgba(232,230,245,0.25)`,
           }}
         />
       ))}
@@ -60,16 +60,33 @@ export default function CinematicBackground() {
         }}
       />
 
-      {/* Layer 1: Twilight gradient — deep blue to warm orange */}
+      {/* Layer 0b: Starfield — 爱蜜莉雅的星空（SVG 点阵平铺） */}
+      <div style={{
+        position: 'absolute', inset: 0,
+        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='white'%3E%3Ccircle cx='20' cy='30' r='1' opacity='.8'/%3E%3Ccircle cx='80' cy='12' r='.7' opacity='.5'/%3E%3Ccircle cx='150' cy='60' r='1.2' opacity='.9'/%3E%3Ccircle cx='210' cy='24' r='.8' opacity='.6'/%3E%3Ccircle cx='40' cy='120' r='.7' opacity='.5'/%3E%3Ccircle cx='120' cy='100' r='1' opacity='.7'/%3E%3Ccircle cx='190' cy='140' r='.7' opacity='.5'/%3E%3Ccircle cx='60' cy='200' r='1.1' opacity='.8'/%3E%3Ccircle cx='170' cy='210' r='.8' opacity='.6'/%3E%3Ccircle cx='220' cy='180' r='1' opacity='.7'/%3E%3Ccircle cx='10' cy='170' r='.6' opacity='.4'/%3E%3Ccircle cx='100' cy='160' r='.6' opacity='.4'/%3E%3C/g%3E%3C/svg%3E")`,
+        backgroundSize: '240px 240px',
+        opacity: 0.5,
+      }} />
+
+      {/* Layer 0c: Wall texture — 进击的巨人之墙（淡淡的砖缝） */}
+      <div style={{
+        position: 'absolute', inset: 0,
+        background: `
+          repeating-linear-gradient(90deg, transparent 0 159px, rgba(255,255,255,0.03) 159px 160px),
+          repeating-linear-gradient(0deg, transparent 0 89px, rgba(255,255,255,0.02) 89px 90px)
+        `,
+      }} />
+
+      {/* Layer 1: Twilight gradient — 紫罗兰深空，上紫下红 */}
       <div style={{
         position: 'absolute', inset: 0,
         background: `
           linear-gradient(175deg,
-            rgba(20,25,60,0.5) 0%,
-            rgba(40,55,90,0.25) 30%,
-            rgba(60,80,120,0.1) 55%,
-            rgba(200,150,100,0.15) 80%,
-            rgba(240,170,110,0.25) 100%
+            rgba(16,12,40,0.55) 0%,
+            rgba(46,36,96,0.28) 30%,
+            rgba(70,60,140,0.12) 55%,
+            rgba(160,60,70,0.10) 80%,
+            rgba(198,54,44,0.18) 100%
           )
         `,
         mixBlendMode: 'overlay',
@@ -81,12 +98,13 @@ export default function CinematicBackground() {
         background: `radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(20,20,50,0.2) 65%, rgba(15,15,35,0.5) 100%)`,
       }} />
 
-      {/* Layer 3: Sunlight bloom — top-right warm glow */}
+      {/* Layer 3: Violet bloom — 右上紫罗兰辉光 + 左下调查兵团红晕 */}
       <div style={{
         position: 'absolute', inset: 0,
         background: `
-          radial-gradient(ellipse 600px 400px at 70% 20%, rgba(255,200,150,0.15) 0%, transparent 55%),
-          radial-gradient(ellipse 350px 250px at 25% 75%, rgba(130,180,230,0.08) 0%, transparent 50%)
+          radial-gradient(ellipse 600px 400px at 70% 20%, rgba(150,130,255,0.16) 0%, transparent 55%),
+          radial-gradient(ellipse 350px 250px at 25% 75%, rgba(111,177,232,0.08) 0%, transparent 50%),
+          radial-gradient(ellipse 400px 300px at 85% 90%, rgba(198,54,44,0.07) 0%, transparent 55%)
         `,
       }} />
 

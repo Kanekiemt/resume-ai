@@ -30,6 +30,7 @@ export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, p
         {/* Title */}
         <div className="text-center" style={{ marginBottom: '2.5rem' }}>
           <h2
+            className="font-display"
             style={{
               fontSize: 'clamp(24px, 3vw, 30px)',
               fontWeight: 700,
@@ -135,11 +136,11 @@ export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, p
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 12, marginBottom: '20px',
                 padding: '14px 16px', borderRadius: 'var(--radius-sm)',
-                background: 'rgba(91,158,224,0.06)', border: '1px solid rgba(91,158,224,0.12)',
+                background: 'rgba(138,124,246,0.06)', border: '1px solid rgba(138,124,246,0.12)',
               }}>
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ flexShrink: 0 }}>
-                  <rect x="3" y="2" width="14" height="16" rx="2" stroke="#5b9ee0" strokeWidth="1.2" fill="none" />
-                  <path d="M6 6H14M6 9H14M6 12H11M6 15H13" stroke="#5b9ee0" strokeWidth="1" strokeLinecap="round" />
+                  <rect x="3" y="2" width="14" height="16" rx="2" stroke="#8a7cf6" strokeWidth="1.2" fill="none" />
+                  <path d="M6 6H14M6 9H14M6 12H11M6 15H13" stroke="#8a7cf6" strokeWidth="1" strokeLinecap="round" />
                 </svg>
                 <div style={{ flex: 1 }}>
                   <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 2 }}>
@@ -153,7 +154,7 @@ export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, p
                   style={{
                     padding: '6px 16px', fontSize: 12, fontWeight: 600,
                     borderRadius: 'var(--radius-sm)', cursor: 'pointer',
-                    background: 'rgba(91,158,224,0.15)', color: '#5b9ee0',
+                    background: 'rgba(138,124,246,0.15)', color: '#8a7cf6',
                     border: 'none', transition: 'all 0.2s',
                   }}
                 >
