@@ -125,7 +125,7 @@ export default function GenerateStep({
 
         <button onClick={onGenerate} className="btn-sacrifice w-full py-3.5 rounded-xl">
           <span className="sacrifice-mark" aria-hidden="true">
-            <WingsEmblem width={36} />
+            <WingsEmblem width={40} />
           </span>
           <span className="sacrifice-text">
             <span className="sacrifice-main">AI 生成定制简历</span>

@@ -241,7 +241,7 @@ body::before{
 /* ── 自由之翼 Logo 底座 ── */
 .logo-wings{
   display:flex;align-items:center;justify-content:center;
-  height:36px;padding:0 8px;border-radius:10px;
+  height:40px;padding:0 8px;border-radius:10px;
   color:var(--emilia-silver);
   background:linear-gradient(135deg,rgba(138,124,246,.28),rgba(111,177,232,.12));
   border:1px solid rgba(232,230,245,.18);
@@ -346,9 +346,29 @@ body::before{
 .step-dot.active{background:linear-gradient(135deg,var(--emilia-violet),#5b6fd6);color:#fff;box-shadow:0 0 0 2px var(--scout-red),0 2px 16px var(--accent-glow)}
 .step-dot.done{background:rgba(138,124,246,.2);color:var(--sky-light)}
 .step-dot.pending{background:rgba(255,255,255,.06);color:rgba(255,255,255,.35)}
-/* 步骤连接线做成“墙”的意象：未走完是砖缝，未走完的墙段；走完是紫→红的贯通线 */
-.step-connector{flex:1;height:2px;margin:0 8px;border-radius:1px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 7px,transparent 7px 11px);transition:background .5s ease}
-.step-connector.active{background:linear-gradient(90deg,var(--emilia-violet),var(--scout-red))}
+/* 步骤连接线做成“墙”的意象：8px 高的砖墙带，上下两层砖错缝砌筑，
+   砖缝用深色线（竖缝 + 中间横缝）画出来；走完的墙段整段亮起紫→红 */
+.step-connector{
+  flex:1;height:8px;margin:0 8px;border-radius:2px;
+  background-image:
+    repeating-linear-gradient(90deg,transparent 0 13px,rgba(14,13,31,.9) 13px 15px),
+    repeating-linear-gradient(90deg,transparent 0 13px,rgba(14,13,31,.9) 13px 15px),
+    linear-gradient(180deg,transparent 0 3px,rgba(14,13,31,.9) 3px 5px,transparent 5px),
+    linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.05));
+  background-size:100% 4px,100% 4px,100% 100%,100% 100%;
+  background-position:0 0,7px 4px,0 0,0 0;
+  background-repeat:repeat-x,repeat-x,no-repeat,no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+  transition:background .5s ease,box-shadow .5s ease;
+}
+.step-connector.active{
+  background-image:
+    repeating-linear-gradient(90deg,transparent 0 13px,rgba(14,13,31,.9) 13px 15px),
+    repeating-linear-gradient(90deg,transparent 0 13px,rgba(14,13,31,.9) 13px 15px),
+    linear-gradient(180deg,transparent 0 3px,rgba(14,13,31,.9) 3px 5px,transparent 5px),
+    linear-gradient(90deg,var(--emilia-violet),var(--scout-red));
+  box-shadow:0 0 12px rgba(138,124,246,.35);
+}
 .step-label{font-size:11px;letter-spacing:.03em}
 
 /* ── Upload zone ── */

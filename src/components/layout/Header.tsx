@@ -53,7 +53,7 @@ export default function Header({
         {/* Logo — 自由之翼徽记 */}
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="logo-wings" aria-hidden="true">
-            <WingsEmblem width={44} />
+            <WingsEmblem width={56} />
           </div>
           <div>
             <h1 className="font-display text-sm sm:text-base font-bold text-white tracking-wider leading-tight">ResumeAI</h1>

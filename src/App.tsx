@@ -449,7 +449,7 @@ export default function App() {
       <footer className="app-footer">
         <div className="slash-divider">
           <span className="slash-icon" aria-hidden="true">
-            <WingsEmblem width={30} />
+            <WingsEmblem width={36} />
           </span>
         </div>
         ResumeAI — 智能简历定制工具

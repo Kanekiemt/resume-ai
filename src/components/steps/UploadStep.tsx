@@ -224,7 +224,7 @@ export default function UploadStep({ onFileSelect, onPasteText, onPhotoSelect, p
             }}
           >
             <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-            <span style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>选填</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', flexShrink: 0 }}>选填</span>
             <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
           </div>
 
